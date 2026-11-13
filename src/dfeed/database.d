@@ -36,7 +36,7 @@ private Database database;
 
 enum databasePath = "data/db/dfeed.s3db";
 
-static this()
+shared static this()
 {
 	import std.file;
 
@@ -49,6 +49,14 @@ static this()
 	}
 
 	ensurePathExists(databasePath);
+}
+
+// Runs for every thread, so must not open the database:
+// threads that don't use it (e.g. ones created by libraries)
+// would leak a connection each.
+static this()
+{
+	import std.file : readText;
 
 	database = Database(databasePath, [
 		// Initial version
@@ -68,15 +76,15 @@ SQL",
 		q"SQL
 CREATE INDEX [PostAuthorAuthorEmailTime] ON [Posts] ([Author], [AuthorEmail], [Time] DESC);
 SQL",
-	]);
+	], (SQLite db) {
+		// Enable WAL mode for better concurrency and performance on COW filesystems
+		// Must be set outside of transactions, so done here rather than in migrations
+		db.exec("PRAGMA journal_mode = WAL;");
 
-	// Enable WAL mode for better concurrency and performance on COW filesystems
-	// Must be set outside of transactions, so done here rather than in migrations
-	db.exec("PRAGMA journal_mode = WAL;");
-
-	// Set per-connection performance settings
-	db.exec("PRAGMA synchronous = NORMAL;");  // Balance safety vs performance (1 fsync instead of 2)
-	db.exec("PRAGMA cache_size = -50000;");   // 50MB cache (reduces disk I/O)
+		// Set per-connection performance settings
+		db.exec("PRAGMA synchronous = NORMAL;");  // Balance safety vs performance (1 fsync instead of 2)
+		db.exec("PRAGMA cache_size = -50000;");   // 50MB cache (reduces disk I/O)
+	});
 }
 
 int transactionDepth;
