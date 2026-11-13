@@ -71,7 +71,7 @@ struct CachedSet(K, T)
 	}
 }
 
-static this()
+shared static this()
 {
 	new CacheSink();
 
