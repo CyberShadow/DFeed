@@ -436,6 +436,7 @@ HttpResponse handleRequest(HttpRequest request, HttpServerConnection conn)
 				enforce(post, _!"Post not found");
 				title = _!`Replying to "%s"`.format(post.subject); // "
 				currentGroup = post.getGroup();
+				enforce(currentGroup, _!"Unknown group");
 				currentThread = post.threadID;
 				breadcrumbs ~= `<a href="/group/`~encodeHtmlEntities(currentGroup.urlName)~`">` ~ encodeHtmlEntities(currentGroup.publicName) ~ `</a>`;
 				breadcrumbs ~= `<a href="` ~ encodeHtmlEntities(idToUrl(post.id)) ~ `">` ~ encodeHtmlEntities(post.subject) ~ `</a>`;

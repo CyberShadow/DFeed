@@ -505,6 +505,7 @@ void discussionGroupVSplitFromPost(string id, out GroupInfo groupInfo, out int p
 	enforce(post, _!"Post not found");
 
 	groupInfo = post.getGroup();
+	enforce(groupInfo, _!"Unknown group");
 	threadID = post.cachedThreadID;
 	page = getVSplitPostPage(groupInfo, id);
 

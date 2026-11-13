@@ -323,10 +323,16 @@ string idToFragment(string id)
 	return "post-" ~ encodeAnchor(id[1..$-1]);
 }
 
+/// Returns the first of the post's groups which is configured,
+/// or `null` if none are (e.g. a post only in groups not carried
+/// by this instance, but which was fetched from an NNTP server).
 GroupInfo getGroup(Rfc850Post post)
 {
 	enforce(post.xref.length, "No groups found in post");
-	return getGroupInfo(post.xref[0].group);
+	foreach (xref; post.xref)
+		if (auto groupInfo = getGroupInfo(xref.group))
+			return groupInfo;
+	return null;
 }
 
 bool isMarkdown(Rfc850Message post)

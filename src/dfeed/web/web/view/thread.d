@@ -148,6 +148,7 @@ void discussionThread(string id, int page, out GroupInfo groupInfo, out string t
 	enforce(posts.length, _!"Thread not found");
 
 	groupInfo   = posts[0].getGroup();
+	enforce(groupInfo, _!"Unknown group");
 	title       = posts[0].subject;
 	authorEmail = posts[0].authorEmail;
 
