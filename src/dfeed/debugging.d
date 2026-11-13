@@ -22,7 +22,9 @@ import core.stdc.stdio;
 import dfeed.web.web.page;
 import dfeed.web.web.request;
 
-const(char)* _t15_getDebugInfo() @nogc
+// extern(C) so that the symbol is not mangled,
+// and can be found by name by the GDB script.
+extern(C) const(char)* _t15_getDebugInfo() @nogc
 {
 	__gshared char[65536] buf = void;
 	auto currentURL = currentRequest ? currentRequest.resource : "(no current request)";
